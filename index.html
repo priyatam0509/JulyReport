@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Support Analytics Dashboard - July 2025</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .dashboard {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(15px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.8em;
+            margin-bottom: 8px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .header .date-range {
+            background: #3498db;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .kpi-value {
+            font-size: 2.2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .kpi-label {
+            color: #7f8c8d;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .kpi-trend {
+            font-size: 0.75em;
+            margin-top: 8px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .trend-critical { background: #ffebee; color: #c62828; }
+        .trend-warning { background: #fff3e0; color: #f57c00; }
+        .trend-good { background: #e8f5e8; color: #2e7d32; }
+        .trend-excellent { background: #e3f2fd; color: #1565c0; }
+
+        .tab-container {
+            margin-bottom: 25px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            background: #ecf0f1;
+            color: #2c3e50;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .chart-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .chart-canvas {
+            position: relative;
+            height: 280px;
+            margin-bottom: 10px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .data-table th {
+            background: #3498db;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 0.9em;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .data-table tr:hover {
+            background: #e3f2fd;
+        }
+
+        .insights-section {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .insights-title {
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .insight-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .insight-card h3 {
+            font-size: 1.1em;
+            margin-bottom: 12px;
+            color: #ecf0f1;
+        }
+
+        .insight-card p {
+            line-height: 1.6;
+            color: #bdc3c7;
+            font-size: 0.9em;
+        }
+
+        .action-item {
+            background: #e74c3c;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            display: inline-block;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .metric-highlight {
+            font-weight: 700;
+            color: #f1c40f;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-critical { background: #e74c3c; }
+        .status-warning { background: #f39c12; }
+        .status-good { background: #27ae60; }
+        .status-excellent { background: #2ecc71; }
+
+        /* Color coding for different metrics */
+        .health-score { color: #e74c3c; }
+        .resolution-rate { color: #27ae60; }
+        .sla-compliance { color: #3498db; }
+        .security-incidents { color: #f39c12; }
+        .recurring-issues { color: #e74c3c; }
+        .total-tickets { color: #8e44ad; }
+        .efficiency-score { color: #e67e22; }
+        .avg-resolution { color: #16a085; }
+
+        .wide-chart {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 1200px) {
+            .wide-chart {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                padding: 15px;
+            }
+            
+            .kpi-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 10px;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-buttons {
+                justify-content: flex-start;
+                overflow-x: auto;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-control {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            background: white;
+            font-size: 0.9em;
+            cursor: pointer;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .summary-card h3 {
+            font-size: 1.1em;
+            margin-bottom: 8px;
+            color: #ecf0f1;
+        }
+
+        .summary-card .value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #f1c40f;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>IT Support Analytics Dashboard</h1>
+            <p>Comprehensive Incident Management Analysis</p>
+            <div class="date-range">July 2025 - Complete Dataset Analysis</div>
+        </div>
+
+        <!-- Enhanced KPI Grid -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-value total-tickets">1,930</div>
+                <div class="kpi-label">Total Tickets</div>
+                <div class="kpi-trend trend-warning">62.3/day avg</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value resolution-rate">100%</div>
+                <div class="kpi-label">Resolution Rate</div>
+                <div class="kpi-trend trend-excellent">All resolved</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value sla-compliance">98.81%</div>
+                <div class="kpi-label">SLA Compliance</div>
+                <div class="kpi-trend trend-good">23 missed</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value health-score">53.63</div>
+                <div class="kpi-label">Health Score</div>
+                <div class="kpi-trend trend-critical">Needs action</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value recurring-issues">1,197</div>
+                <div class="kpi-label">Recurring Issues</div>
+                <div class="kpi-trend trend-critical">62.02%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value security-incidents">146</div>
+                <div class="kpi-label">Security Incidents</div>
+                <div class="kpi-trend trend-warning">7.56%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value efficiency-score">32.16</div>
+                <div class="kpi-label">Efficiency Score</div>
+                <div class="kpi-trend trend-critical">Low efficiency</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value avg-resolution">11.4h</div>
+                <div class="kpi-label">Avg Resolution Time</div>
+                <div class="kpi-trend trend-warning">Weighted avg</div>
+            </div>
+        </div>
+
+        <!-- Enhanced Tab Navigation -->
+        <div class="tab-container">
+            <div class="tab-buttons">
+                <button class="tab-button active" onclick="showTab('overview')">📊 Overview</button>
+                <button class="tab-button" onclick="showTab('recurring')">🔄 Recurring Analysis</button>
+                <button class="tab-button" onclick="showTab('workload')">👥 Workload Analysis</button>
+                <button class="tab-button" onclick="showTab('categories')">📂 Categories</button>
+                <button class="tab-button" onclick="showTab('sla')">⏱️ SLA Performance</button>
+                <button class="tab-button" onclick="showTab('security')">🔐 Security</button>
+                <button class="tab-button" onclick="showTab('trends')">📈 Trends & Forecast</button>
+                <button class="tab-button" onclick="showTab('automation')">🤖 Automation</button>
+            </div>
+
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <h3>Operational Health</h3>
+                        <div class="value">53.63/100</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Resource Waste</h3>
+                        <div class="value">13,646h</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Automation Potential</h3>
+                        <div class="value">359 tickets</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Cost Impact</h3>
+                        <div class="value">$682k</div>
+                    </div>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">Health Score Breakdown</h3>
+                        <div class="chart-canvas">
+                            <canvas id="healthScoreChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Ticket Status Distribution</h3>
+                        <div class="chart-canvas">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container wide-chart">
+                        <h3 class="chart-title">Daily Ticket Volume Heatmap</h3>
+                        <div class="chart-canvas">
+                            <canvas id="dailyVolumeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recurring Analysis Tab -->
+            <div id="recurring" class="tab-content">
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">Top 10 Recurring Issues</h3>
+                        <div class="chart-canvas">
+                            <canvas id="topRecurringChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Recurring Pattern Keywords</h3>
+                        <div class="chart-canvas">
+                            <canvas id="keywordChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">High-Volume Customers</h3>
+                        <div class="chart-canvas">
+                            <canvas id="customerVolumeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Recurring vs One-time</h3>
+                        <div class="chart-canvas">
+                            <canvas id="recurringComparisonChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Detailed Recurring Issues Table -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Detailed Recurring Issues Analysis</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Issue Type</th>
+                                <th>Occurrences</th>
+                                <th>% of Total</th>
+                                <th>Automation Potential</th>
+                                <th>Est. Hours Saved</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recurringTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Workload Analysis Tab -->
+            <div id="workload" class="tab-content">
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">Top 15 Assignee Workload</h3>
+                        <div class="chart-canvas">
+                            <canvas id="assigneeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Support Group Distribution</h3>
+                        <div class="chart-canvas">
+                            <canvas id="groupChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Organization Workload vs SLA</h3>
+                        <div class="chart-canvas">
+                            <canvas id="orgSlaChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Workload Risk Matrix</h3>
+                        <div class="chart-canvas">
+                            <canvas id="riskMatrixChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assignee Performance Table -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Assignee Performance Details</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Assignee</th>
+                                <th>Tickets</th>
+                                <th>% of Total</th>
+                                <th>Risk Level</th>
+                                <th>Action Required</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assigneeTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Categories Tab -->
+            <div id="categories" class="tab-content">
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">Product Categories (Tier 1)</h3>
+                        <div class="chart-canvas">
+                            <canvas id="productTier1Chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Operational Categories (Tier 1)</h3>
+                        <div class="chart-canvas">
+                            <canvas id="operationalTier1Chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Product Categories (Tier 2)</h3>
+                        <div class="chart-canvas">
+                            <canvas id="productTier2Chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Category Complexity Matrix</h3>
+                        <div class="chart-canvas">
+                            <canvas id="complexityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLA Performance Tab -->
+            <div id="sla" class="tab-content">
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">SLA Performance by Organization</h3>
+                        <div class="chart-canvas">
+                            <canvas id="slaOrgChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">SLA Types Distribution</h3>
+                        <div class="chart-canvas">
+                            <canvas id="slaTypesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Priority vs SLA Performance</h3>
+                        <div class="chart-canvas">
+                            <canvas id="prioritySlaChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Resolution Time by Priority</h3>
+                        <div class="chart-canvas">
+                            <canvas id="resolutionTimeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLA Details Table -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Detailed SLA Performance</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>SLA Name</th>
+                                <th>Tickets</th>
+                                <th>Met</th>
+                                <th>Missed</th>
+                                <th>Compliance %</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="slaTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Security Tab -->
+            <div id="security" class="tab-content">
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">Security Incident Types</h3>
+                        <div class="chart-canvas">
+                            <canvas id="securityTypesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Security vs Non-Security</h3>
+                        <div class="chart-canvas">
+                            <canvas id="securitySplitChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Security Handling by Group</h3>
+                        <div class="chart-canvas">
+                            <canvas id="securityGroupChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Security Response Time</h3>
+                        <div class="chart-canvas">
+                            <canvas id="securityResponseChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trends & Forecast Tab -->
+            <div id="trends" class="tab-content">
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">Hourly Pattern Analysis</h3>
+                        <div class="chart-canvas">
+                            <canvas id="hourlyPatternChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Daily Volume Distribution</h3>
+                        <div class="chart-canvas">
+                            <canvas id="dailyDistributionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container wide-chart">
+                        <h3 class="chart-title">90-Day Volume Prediction with Automation Impact</h3>
+                        <div class="chart-canvas">
+                            <canvas id="predictionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Peak vs Low Activity</h3>
+                        <div class="chart-canvas">
+                            <canvas id="peakActivityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Automation Tab -->
+            <div id="automation" class="tab-content">
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">Automation Readiness by Category</h3>
+                        <div class="chart-canvas">
+                            <canvas id="automationReadinessChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">ROI Timeline (90 Days)</h3>
+                        <div class="chart-canvas">
+                            <canvas id="roiTimelineChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Hours Saved by Phase</h3>
+                        <div class="chart-canvas">
+                            <canvas id="hoursSavedChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Cost Savings Potential</h3>
+                        <div class="chart-canvas">
+                            <canvas id="costSavingsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Automation Opportunities Table -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Automation Implementation Plan</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Phase</th>
+                                <th>Target Category</th>
+                                <th>Tickets Targeted</th>
+                                <th>Expected Reduction</th>
+                                <th>Hours Saved</th>
+                                <th>Timeline</th>
+                            </tr>
+                        </thead>
+                        <tbody id="automationTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Insights Section -->
+        <div class="insights-section">
+            <h2 class="insights-title">🎯 Critical Insights & Immediate Actions</h2>
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h3>🚨 Critical Workload Crisis</h3>
+                    <p>Asish Vishwanath handles <span class="metric-highlight">512 tickets (26.5%)</span> creating severe operational risk. Single point of failure threatens service continuity.</p>
+                    <span class="action-item">URGENT: Redistribute within 24h</span>
+                </div>
+                <div class="insight-card">
+                    <h3>🤖 High Automation ROI</h3>
+                    <p>Infrastructure monitoring <span class="metric-highlight">(126 tickets, 85% automation potential)</span> and security response <span class="metric-highlight">(82 tickets, 75% potential)</span> offer immediate wins.</p>
+                    <span class="action-item">Implement VM auto-scaling</span>
+                </div>
+                <div class="insight-card">
+                    <h3>⏱️ Efficiency Gap</h3>
+                    <p>Recurring tickets consume <span class="metric-highlight">13,646 hours (6.8 FTE)</span> on preventable work. Low-priority tickets take <span class="metric-highlight">25h each</span> vs 2h for critical.</p>
+                    <span class="action-item">Target 30% reduction</span>
+                </div>
+                <div class="insight-card">
+                    <h3>🔐 Security Compliance Risk</h3>
+                    <p><span class="metric-highlight">146 security incidents (7.56%)</span> with phishing dominating at <span class="metric-highlight">56 reports</span>. Geographic login alerts require automated response.</p>
+                    <span class="action-item">Deploy SOAR platform</span>
+                </div>
+                <div class="insight-card">
+                    <h3>📊 SLA Performance Risk</h3>
+                    <p>Solution Delivery at <span class="metric-highlight">85.04% compliance</span> and Technology Operation at <span class="metric-highlight">80%</span> require immediate process review.</p>
+                    <span class="action-item">Review escalation procedures</span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced data from JSON
+        const dashboardData = {
+            totalTickets: 1930,
+            recurringTickets: 1197,
+            healthScore: 53.63,
+            slaCompliance: 98.81,
+            securityIncidents: 146,
+            avgResolutionTime: 11.4,
+            
+            recurringIssues: {
+                "VM High CPU - APADMGR01": 88,
+                "FortiAP-231G Alert": 68,
+                "Phishing: Report": 56,
+                "Sign-in from new location": 26,
+                "VM High CPU - AZUAEDP1": 24,
+                "FortiAP-231G.idbhq.org": 20,
+                "Junk: Report": 19,
+                "Datasource Error": 18,
+                "RHALMDC2 is Down": 15,
+                "GigabitEthernet Down": 15
+            },
+            
+            assigneeWorkload: {
+                "Asish Vishwanath": 512,
+                "Bibhu P": 127,
+                "Vivek Kumar": 101,
+                "Aradhika Agarwal": 92,
+                "Gulshan Mandla": 76,
+                "Abhishek Acharya": 71,
+                "MW - Endpoint": 60,
+                "Sachin Kumar": 58,
+                "Nandini Ghildiyal": 53,
+                "Pathan Basha Khan": 53,
+                "Ayush Raj": 47,
+                "Afreen Taj": 43,
+                "C&I - Linux, Backup": 42,
+                "CS - IAM": 42,
+                "SAP-Basis Team": 29
+            },
+            
+            supportOrganizations: {
+                "Coforge": 1586,
+                "SAT": 177,
+                "Solution Delivery": 127,
+                "Noema": 29,
+                "Technology Operation": 10
+            },
+            
+            priorityDistribution: {
+                "Critical": 2,
+                "High": 109,
+                "Medium": 1407,
+                "Low": 412
+            },
+            
+            dailyVolume: [65, 50, 81, 28, 32, 55, 54, 66, 74, 43, 23, 23, 279, 299, 61, 41, 35, 60, 9, 113, 70, 30, 38, 34, 30, 30, 27, 73, 27, 80],
+            
+            hourlyVolume: [244, 149, 171, 243, 108, 87, 157, 102, 179, 143, 197, 150],
+            
+            keywordPatterns: {
+                "issue": 107,
+                "access": 90,
+                "user": 67,
+                "unable": 44,
+                "error": 43,
+                "sentinel": 43,
+                "soc alert": 41,
+                "misys": 28,
+                "print": 26,
+                "password": 23
+            }
+        };
+
+        // Tab functionality
+        function showTab(tabName) {
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => tab.classList.remove('active'));
+            
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => button.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Chart configurations
+        Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+        Chart.defaults.font.size = 11;
+
+        // Health Score Gauge
+        const healthCtx = document.getElementById('healthScoreChart').getContext('2d');
+        new Chart(healthCtx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [53.63, 46.37],
+                    backgroundColor: ['#e74c3c', '#ecf0f1'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false }
+                }
+            },
+            plugins: [{
+                beforeDraw: function(chart) {
+                    const width = chart.width;
+                    const height = chart.height;
+                    const ctx = chart.ctx;
+                    ctx.restore();
+                    ctx.font = "bold 2em sans-serif";
+                    ctx.textBaseline = "middle";
+                    ctx.fillStyle = "#e74c3c";
+                    const text = "53.63";
+                    const textX = Math.round((width - ctx.measureText(text).width) / 2);
+                    const textY = height / 2 - 10;
+                    ctx.fillText(text, textX, textY);
+                    
+                    ctx.font = "0.9em sans-serif";
+                    ctx.fillStyle = "#7f8c8d";
+                    const subText = "Health Score";
+                    const subTextX = Math.round((width - ctx.measureText(subText).width) / 2);
+                    ctx.fillText(subText, subTextX, textY + 25);
+                    ctx.save();
+                }
+            }]
+        });
+
+        // Status Distribution Chart
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Closed', 'Resolved'],
+                datasets: [{
+                    data: [1632, 298],
+                    backgroundColor: ['#27ae60', '#3498db'],
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20, usePointStyle: true }
+                    }
+                }
+            }
+        });
+
+        // Daily Volume Chart
+        const dailyCtx = document.getElementById('dailyVolumeChart').getContext('2d');
+        new Chart(dailyCtx, {
+            type: 'bar',
+            data: {
+                labels: Array.from({length: 31}, (_, i) => `Jul ${i+1}`),
+                datasets: [{
+                    label: 'Daily Tickets',
+                    data: dashboardData.dailyVolume,
+                    backgroundColor: function(context) {
+                        const value = context.parsed.y;
+                        if (value > 200) return '#e74c3c';
+                        if (value > 100) return '#f39c12';
+                        if (value > 50) return '#f1c40f';
+                        return '#27ae60';
+                    },
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Top Recurring Issues
+        const topRecurringCtx = document.getElementById('topRecurringChart').getContext('2d');
+        new Chart(topRecurringCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(dashboardData.recurringIssues),
+                datasets: [{
+                    label: 'Occurrences',
+                    data: Object.values(dashboardData.recurringIssues),
+                    backgroundColor: ['#e74c3c', '#f39c12', '#e67e22', '#d35400', '#c0392b', '#a93226', '#922b21', '#7b241c', '#641e16', '#4a1410'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Keyword Pattern Chart
+        const keywordCtx = document.getElementById('keywordChart').getContext('2d');
+        new Chart(keywordCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(dashboardData.keywordPatterns),
+                datasets: [{
+                    label: 'Frequency',
+                    data: Object.values(dashboardData.keywordPatterns),
+                    backgroundColor: '#9b59b6',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { 
+                        grid: { display: false },
+                        ticks: { maxRotation: 45 }
+                    }
+                }
+            }
+        });
+
+        // Customer Volume Chart  
+        const customerVolumeCtx = document.getElementById('customerVolumeChart').getContext('2d');
+        new Chart(customerVolumeCtx, {
+            type: 'bar',
+            data: {
+                labels: ['NOC Alert Integration', 'Azure Alert', 'Azure Monitoring', 'Moussa Dia', 'Shikha .'],
+                datasets: [{
+                    label: 'Tickets',
+                    data: [904, 227, 25, 20, 16],
+                    backgroundColor: '#e67e22',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Recurring Comparison Chart
+        const recurringCompCtx = document.getElementById('recurringComparisonChart').getContext('2d');
+        new Chart(recurringCompCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Recurring Issues', 'One-time Issues'],
+                datasets: [{
+                    data: [1197, 733],
+                    backgroundColor: ['#e74c3c', '#27ae60'],
+                    borderWidth: 4,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } }
+                }
+            }
+        });
+
+        // Assignee Workload Chart
+        const assigneeCtx = document.getElementById('assigneeChart').getContext('2d');
+        new Chart(assigneeCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(dashboardData.assigneeWorkload),
+                datasets: [{
+                    label: 'Tickets Assigned',
+                    data: Object.values(dashboardData.assigneeWorkload),
+                    backgroundColor: function(context) {
+                        const value = context.parsed.y;
+                        if (value > 400) return '#c0392b';
+                        if (value > 100) return '#e74c3c';
+                        if (value > 50) return '#f39c12';
+                        return '#27ae60';
+                    },
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Support Group Chart
+        const groupCtx = document.getElementById('groupChart').getContext('2d');
+        new Chart(groupCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Network', 'C&I - Wintel & Virtualisation', 'Technical Service Desk', 'CS - SOC & Threat Intelligence', 'C&I - Azure', 'Others'],
+                datasets: [{
+                    data: [668, 454, 177, 145, 94, 392],
+                    backgroundColor: ['#3498db', '#e74c3c', '#f39c12', '#e67e22', '#9b59b6', '#95a5a6'],
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 15, usePointStyle: true } }
+                }
+            }
+        });
+
+        // Organization vs SLA Chart
+        const orgSlaCtx = document.getElementById('orgSlaChart').getContext('2d');
+        new Chart(orgSlaCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Org Performance',
+                    data: [
+                        {x: 1586, y: 99.87, label: 'Coforge'},
+                        {x: 177, y: 100, label: 'SAT'},
+                        {x: 127, y: 85.04, label: 'Solution Delivery'},
+                        {x: 29, y: 100, label: 'Noema'},
+                        {x: 10, y: 80, label: 'Technology Operation'}
+                    ],
+                    backgroundColor: function(context) {
+                        const y = context.parsed.y;
+                        if (y >= 99) return '#27ae60';
+                        if (y >= 95) return '#f39c12';
+                        return '#e74c3c';
+                    },
+                    borderColor: '#2c3e50',
+                    borderWidth: 2,
+                    pointRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { 
+                        title: { display: true, text: 'Tickets Handled' },
+                        beginAtZero: true,
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    y: { 
+                        title: { display: true, text: 'SLA Compliance %' },
+                        min: 75,
+                        max: 100,
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const point = context.parsed;
+                                const data = context.dataset.data[context.dataIndex];
+                                return `${data.label}: ${point.x} tickets, ${point.y}% SLA`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Risk Matrix Chart
+        const riskCtx = document.getElementById('riskMatrixChart').getContext('2d');
+        new Chart(riskCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Assignee Risk',
+                    data: [
+                        {x: 512, y: 95, label: 'Asish Vishwanath'},
+                        {x: 127, y: 30, label: 'Bibhu P'},
+                        {x: 101, y: 25, label: 'Vivek Kumar'},
+                        {x: 92, y: 22, label: 'Aradhika Agarwal'},
+                        {x: 76, y: 18, label: 'Gulshan Mandla'}
+                    ],
+                    backgroundColor: function(context) {
+                        const x = context.parsed.x;
+                        if (x > 400) return '#c0392b';
+                        if (x > 100) return '#e74c3c';
+                        if (x > 50) return '#f39c12';
+                        return '#27ae60';
+                    },
+                    borderColor: '#2c3e50',
+                    borderWidth: 2,
+                    pointRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { title: { display: true, text: 'Workload (Tickets)' }, beginAtZero: true },
+                    y: { title: { display: true, text: 'Risk Score' }, beginAtZero: true }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const data = context.dataset.data[context.dataIndex];
+                                return `${data.label}: ${context.parsed.x} tickets, Risk: ${context.parsed.y}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Product Categories Tier 1
+        const productTier1Ctx = document.getElementById('productTier1Chart').getContext('2d');
+        new Chart(productTier1Ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Infrastructure', 'Software', 'Core Application', 'Other Application', 'Hardware', 'UAM', 'Supporting App', 'Network'],
+                datasets: [{
+                    label: 'Tickets',
+                    data: [339, 215, 150, 129, 59, 50, 47, 8],
+                    backgroundColor: ['#3498db', '#e74c3c', '#f39c12', '#e67e22', '#9b59b6', '#1abc9c', '#34495e', '#95a5a6'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false }, ticks: { maxRotation: 45 } }
+                }
+            }
+        });
+
+        // Operational Categories Tier 1
+        const operationalTier1Ctx = document.getElementById('operationalTier1Chart').getContext('2d');
+        new Chart(operationalTier1Ctx, {
+            type: 'pie',
+            data: {
+                labels: ['System', 'Communication & Collaboration', 'Non-Core Business App', 'Standard End User', 'User Accounts & Access', 'Others'],
+                datasets: [{
+                    data: [1195, 202, 117, 100, 75, 241],
+                    backgroundColor: ['#3498db', '#e74c3c', '#f39c12', '#e67e22', '#9b59b6', '#95a5a6'],
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true } }
+                }
+            }
+        });
+
+        // Product Categories Tier 2
+        const productTier2Ctx = document.getElementById('productTier2Chart').getContext('2d');
+        new Chart(productTier2Ctx, {
+            type: 'bar',
+            data: {
+                labels: ['System', 'Office365', 'Laptop', 'Finance', 'Network', 'Tool & Workflow', 'SAP-OMS', 'SAP-Basis'],
+                datasets: [{
+                    label: 'Tickets',
+                    data: [274, 201, 50, 49, 41, 41, 38, 22],
+                    backgroundColor: '#16a085',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false }, ticks: { maxRotation: 45 } }
+                }
+            }
+        });
+
+        // Complexity Chart
+        const complexityCtx = document.getElementById('complexityChart').getContext('2d');
+        new Chart(complexityCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Infrastructure', 'Software', 'Core App', 'Hardware', 'Network', 'UAM'],
+                datasets: [{
+                    label: 'Complexity Score',
+                    data: [85, 65, 75, 90, 70, 80],
+                    backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                    borderColor: '#3498db',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#3498db',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: 'rgba(0,0,0,0.1)' },
+                        angleLines: { color: 'rgba(0,0,0,0.1)' },
+                        pointLabels: { font: { size: 11 } }
+                    }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // SLA Organization Chart
+        const slaOrgCtx = document.getElementById('slaOrgChart').getContext('2d');
+        new Chart(slaOrgCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Coforge', 'SAT', 'Noema', 'Solution Delivery', 'Technology Operation'],
+                datasets: [{
+                    label: 'SLA Compliance %',
+                    data: [99.87, 100, 100, 85.04, 80],
+                    backgroundColor: function(context) {
+                        const value = context.parsed.y;
+                        if (value >= 99) return '#27ae60';
+                        if (value >= 95) return '#f39c12';
+                        return '#e74c3c';
+                    },
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, max: 100, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // SLA Types Chart
+        const slaTypesCtx = document.getElementById('slaTypesChart').getContext('2d');
+        new Chart(slaTypesCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Coforge-Medium', 'Coforge-Low', 'End Users-Medium', 'Coforge-High', 'SAT-Medium', 'End Users-Low'],
+                datasets: [{
+                    label: 'Tickets',
+                    data: [1199, 320, 102, 65, 59, 54],
+                    backgroundColor: '#3498db',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false }, ticks: { maxRotation: 45 } }
+                }
+            }
+        });
+
+        // Priority SLA Chart
+        const prioritySlaCtx = document.getElementById('prioritySlaChart').getContext('2d');
+        new Chart(prioritySlaCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Critical', 'High', 'Medium', 'Low'],
+                datasets: [
+                    {
+                        label: 'Met',
+                        data: [2, 106, 1384, 412],
+                        backgroundColor: '#27ae60'
+                    },
+                    {
+                        label: 'Missed',
+                        data: [0, 3, 23, 0],
+                        backgroundColor: '#e74c3c'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { stacked: true, grid: { display: false } },
+                    y: { stacked: true, beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }
+                },
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        // Resolution Time Chart
+        const resolutionCtx = document.getElementById('resolutionTimeChart').getContext('2d');
+        new Chart(resolutionCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Critical (2h)', 'High (4h)', 'Medium (8h)', 'Low (25h)'],
+                datasets: [
+                    {
+                        label: 'Tickets',
+                        data: [2, 109, 1407, 412],
+                        backgroundColor: ['#c0392b', '#e74c3c', '#f39c12', '#27ae60'],
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Total Hours',
+                        data: [4, 436, 11256, 10300],
+                        backgroundColor: ['rgba(192,57,43,0.5)', 'rgba(231,76,60,0.5)', 'rgba(243,156,18,0.5)', 'rgba(39,174,96,0.5)'],
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { type: 'linear', display: true, position: 'left', beginAtZero: true },
+                    y1: { type: 'linear', display: true, position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        // Security Types Chart
+        const securityTypesCtx = document.getElementById('securityTypesChart').getContext('2d');
+        new Chart(securityTypesCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Phishing Reports', 'Suspicious Logins', 'Email Security', 'SOC Alerts', 'Other Security'],
+                datasets: [{
+                    data: [56, 26, 6, 41, 17],
+                    backgroundColor: ['#e74c3c', '#f39c12', '#e67e22', '#d35400', '#c0392b'],
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 15, usePointStyle: true } }
+                }
+            }
+        });
+
+        // Security Split Chart
+        const securitySplitCtx = document.getElementById('securitySplitChart').getContext('2d');
+        new Chart(securitySplitCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Security Incidents', 'Non-Security'],
+                datasets: [{
+                    data: [146, 1784],
+                    backgroundColor: ['#e74c3c', '#3498db'],
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } }
+                }
+            }
+        });
+
+        // Security Group Handling
+        const securityGroupCtx = document.getElementById('securityGroupChart').getContext('2d');
+        new Chart(securityGroupCtx, {
+            type: 'bar',
+            data: {
+                labels: ['CS - SOC & Threat Intelligence', 'Coforge', 'SAT', 'Others'],
+                datasets: [{
+                    label: 'Security Incidents',
+                    data: [145, 22, 21, 8],
+                    backgroundColor: '#e74c3c',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Security Response Time
+        const securityResponseCtx = document.getElementById('securityResponseChart').getContext('2d');
+        new Chart(securityResponseCtx, {
+            type: 'line',
+            data: {
+                labels: ['Phishing', 'Login Alerts', 'Email Security', 'SOC Alerts', 'Other'],
+                datasets: [{
+                    label: 'Avg Response Time (hours)',
+                    data: [8.5, 6.2, 4.8, 12.3, 9.7],
+                    borderColor: '#e74c3c',
+                    backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 6,
+                    pointBackgroundColor: '#e74c3c'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Hourly Pattern Analysis
+        const hourlyPatternCtx = document.getElementById('hourlyPatternChart').getContext('2d');
+        new Chart(hourlyPatternCtx, {
+            type: 'line',
+            data: {
+                labels: ['01:00', '02:00', '03:00', '04:00', '05:00', '06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00'],
+                datasets: [
+                    {
+                        label: 'All Tickets',
+                        data: dashboardData.hourlyVolume,
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Security Incidents',
+                        data: [12, 8, 14, 18, 7, 5, 9, 6, 11, 8, 12, 9],
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                        borderWidth: 2,
+                        fill: false,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Daily Distribution
+        const dailyDistCtx = document.getElementById('dailyDistributionChart').getContext('2d');
+        new Chart(dailyDistCtx, {
+            type: 'bar',
+            data: {
+                labels: Array.from({length: 31}, (_, i) => `${i+1}`),
+                datasets: [{
+                    label: 'Daily Tickets',
+                    data: dashboardData.dailyVolume,
+                    backgroundColor: function(context) {
+                        const value = context.parsed.y;
+                        if (value > 200) return '#c0392b';
+                        if (value > 100) return '#e74c3c';
+                        if (value > 50) return '#f39c12';
+                        return '#27ae60';
+                    },
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 90-Day Prediction
+        const predictionCtx = document.getElementById('predictionChart').getContext('2d');
+        new Chart(predictionCtx, {
+            type: 'line',
+            data: {
+                labels: ['Current', '30 Days', '60 Days', '90 Days'],
+                datasets: [
+                    {
+                        label: 'Without Automation',
+                        data: [1930, 2121, 4244, 6367],
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                        borderWidth: 4,
+                        fill: false,
+                        tension: 0.4,
+                        pointRadius: 8
+                    },
+                    {
+                        label: 'With Automation',
+                        data: [1930, 1965, 3192, 4457],
+                        borderColor: '#27ae60',
+                        backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                        borderWidth: 4,
+                        fill: false,
+                        tension: 0.4,
+                        borderDash: [8, 8],
+                        pointRadius: 8
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Peak Activity Chart
+        const peakCtx = document.getElementById('peakActivityChart').getContext('2d');
+        new Chart(peakCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Peak Days (13-14)', 'Average Days', 'Low Days (11-12, 19)'],
+                datasets: [{
+                    label: 'Tickets',
+                    data: [578, 62, 55],
+                    backgroundColor: ['#e74c3c', '#f39c12', '#27ae60'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Automation Readiness
+        const automationReadinessCtx = document.getElementById('automationReadinessChart').getContext('2d');
+        new Chart(automationReadinessCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Infrastructure', 'Security', 'Access Auth', 'Hardware', 'Other'],
+                datasets: [
+                    {
+                        label: 'High Readiness',
+                        data: [126, 82, 35, 0, 0],
+                        backgroundColor: '#27ae60'
+                    },
+                    {
+                        label: 'Medium Readiness',
+                        data: [45, 0, 0, 15, 200],
+                        backgroundColor: '#f39c12'
+                    },
+                    {
+                        label: 'Low Readiness',
+                        data: [63, 13, 0, 15, 599],
+                        backgroundColor: '#e74c3c'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { stacked: true, grid: { display: false } },
+                    y: { stacked: true, beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }
+                },
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        // ROI Timeline
+        const roiTimelineCtx = document.getElementById('roiTimelineChart').getContext('2d');
+        new Chart(roiTimelineCtx, {
+            type: 'line',
+            data: {
+                labels: ['Phase 1 (30d)', 'Phase 2 (60d)', 'Phase 3 (90d)'],
+                datasets: [
+                    {
+                        label: 'Tickets Saved',
+                        data: [156, 208, 359],
+                        borderColor: '#27ae60',
+                        backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Cost Savings ($k)',
+                        data: [78, 104, 180],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 3,
+                        fill: false,
+                        tension: 0.4,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { type: 'linear', display: true, position: 'left', beginAtZero: true },
+                    y1: { type: 'linear', display: true, position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        // Hours Saved Chart
+        const hoursSavedCtx = document.getElementById('hoursSavedChart').getContext('2d');
+        new Chart(hoursSavedCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Phase 1', 'Phase 2', 'Phase 3'],
+                datasets: [{
+                    label: 'Hours Saved',
+                    data: [1778, 593, 1722],
+                    backgroundColor: ['#27ae60', '#3498db', '#9b59b6'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Cost Savings Chart
+        const costSavingsCtx = document.getElementById('costSavingsChart').getContext('2d');
+        new Chart(costSavingsCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Current Cost', 'Phase 1 Savings', 'Phase 2 Savings', 'Phase 3 Savings', 'Total Savings'],
+                datasets: [{
+                    label: 'Cost ($k)',
+                    data: [682, 89, 30, 86, 205],
+                    backgroundColor: ['#e74c3c', '#27ae60', '#3498db', '#9b59b6', '#f1c40f'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Populate data tables
+        function populateRecurringTable() {
+            const tbody = document.getElementById('recurringTableBody');
+            const recurringData = [
+                ['Infrastructure Maintenance', '234', '12.12%', 'High (85%)', '1,872h'],
+                ['Other Category', '799', '41.40%', 'Low (25%)', '6,392h'],
+                ['Security Incidents', '95', '4.92%', 'High (75%)', '760h'],
+                ['Access Authentication', '35', '1.81%', 'High (80%)', '280h'],
+                ['Hardware Problems', '30', '1.55%', 'Low (20%)', '240h']
+            ];
+            
+            tbody.innerHTML = recurringData.map(row => 
+                `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td></tr>`
+            ).join('');
+        }
+
+        function populateAssigneeTable() {
+            const tbody = document.getElementById('assigneeTableBody');
+            const assigneeData = [
+                ['Asish Vishwanath', '512', '26.5%', '🔴 Critical', 'Immediate redistribution'],
+                ['Bibhu P', '127', '6.6%', '🟡 Warning', 'Monitor workload'],
+                ['Vivek Kumar', '101', '5.2%', '🟢 Good', 'Maintain current'],
+                ['Aradhika Agarwal', '92', '4.8%', '🟢 Good', 'Maintain current'],
+                ['Gulshan Mandla', '76', '3.9%', '🟢 Good', 'Maintain current']
+            ];
+            
+            tbody.innerHTML = assigneeData.map(row => 
+                `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td></tr>`
+            ).join('');
+        }
+
+        function populateSlaTable() {
+            const tbody = document.getElementById('slaTableBody');
+            const slaData = [
+                ['INC Resolution_Coforge - Medium', '1199', '1199', '0', '100%', '🟢 Excellent'],
+                ['INC Resolution_Coforge - Low', '320', '320', '0', '100%', '🟢 Excellent'],
+                ['INC Resolution-End Users_SLA-Medium', '102', '96', '6', '94.12%', '🟡 Warning'],
+                ['INC Resolution_Solution Delivery-Medium', '41', '36', '5', '87.80%', '🔴 Critical'],
+                ['INC Resolution_Solution Delivery-High', '8', '3', '5', '37.50%', '🔴 Critical']
+            ];
+            
+            tbody.innerHTML = slaData.map(row => 
+                `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td><td>${row[5]}</td></tr>`
+            ).join('');
+        }
+
+        function populateAutomationTable() {
+            const tbody = document.getElementById('automationTableBody');
+            const automationData = [
+                ['Phase 1', 'Infrastructure + Security', '208', '156 (75%)', '1,778h', '0-30 days'],
+                ['Phase 2', 'Access + Hardware', '65', '52 (80%)', '593h', '30-60 days'],
+                ['Phase 3', 'Other + Advanced', '200', '151 (76%)', '1,722h', '60-90 days'],
+                ['Total', 'All Categories', '473', '359 (76%)', '4,093h', '90 days']
+            ];
+            
+            tbody.innerHTML = automationData.map(row => 
+                `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td><td>${row[5]}</td></tr>`
+            ).join('');
+        }
+
+        // Initialize tables
+        populateRecurringTable();
+        populateAssigneeTable();
+        populateSlaTable();
+        populateAutomationTable();
+    </script>
+</body>
+</html>
